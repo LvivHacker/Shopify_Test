@@ -296,6 +296,10 @@
         document.documentElement.classList.add('shopify-design-mode');
       }
     </script>
+
+    <!-- Swiper styles -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    {{ 'swiper-custom.css' | asset_url | stylesheet_tag }}
   </head>
 
   <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
@@ -372,5 +376,61 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
+
+    <!-- Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+   
+    <script defer>
+      window.addEventListener('load', function () {
+        console.log('✅ Theme script loaded!');
+    
+        const swiper = new Swiper('.product-swiper', {
+          slidesPerView: 1,
+          spaceBetween: 10,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+    
+        // Универсальный обработчик для любых будущих инпутов
+        document.addEventListener('change', function (e) {
+          if (e.target.matches('input[type="radio"]')) {
+            const selectedColor = e.target.value.toLowerCase().trim();
+    
+            const slides = Array.from(swiper.slides);
+            slides.forEach(slide => {
+              const slideColor = slide.dataset.color;
+              console.log(`slideColor: ${slideColor}, selected: ${selectedColor}`);
+    
+              if (slideColor === selectedColor) {
+                slide.style.removeProperty('display');
+              } else {
+                slide.style.display = 'none';
+              }
+            });
+    
+            swiper.update();
+          }
+        });
+    
+        // При первой загрузке — применить фильтр
+        setTimeout(() => {
+          const checkedInput = document.querySelector('input[type="radio"]:checked');
+          if (checkedInput) {
+            const event = new Event('change', { bubbles: true });
+            checkedInput.dispatchEvent(event);
+          }
+        }, 300);
+      });
+    </script>    
+    
+    <script>
+      window.productVariants = {{ product.variants | json }};
+    </script> 
   </body>
 </html>
